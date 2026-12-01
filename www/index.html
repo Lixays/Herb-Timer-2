@@ -339,16 +339,30 @@
         /* ---------- Grid ---------- */
         .patch-grid {
             display: grid;
-            grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+            grid-template-columns: repeat(6, minmax(0, 1fr));   /* portrait: patch cards take 3 of 6 columns, the bottom buttons take 2 each */
             gap: 6px;
             align-content: start;   /* rows only as tall as their content */
         }
+        .patch-grid > .patch-card { grid-column: span 3; }
 
         /* Order of the last three cells (Patches page).
-           Portrait:  ... Guild | Pirates  then  Reset | Plant All
-           Landscape / tablet: patches fill 3 columns, controls + Pirates sit in a 4th column (see the media query below) */
-        #reset-btn { order: 11; }
-        #plant-all-btn { order: 12; }
+           Portrait:  ... Guild | Pirates  then  Reset | Next Tick | Plant All (no icons on the buttons)
+           Landscape / tablet: patches fill 3 columns, Next Tick + Pirates + Reset / Plant All sit in a 4th column (see the media query below) */
+        #reset-btn { order: 11; grid-column: span 2; }
+        #patch-tick-card { order: 12; grid-column: span 2; }
+        #plant-all-btn { order: 13; grid-column: span 2; }
+        .patch-grid .ctrl-btn .uim-icon { display: none; }
+        .patch-grid .ctrl-btn { font-size: calc(var(--u) * 8.5); }
+
+        /* Portrait: Next Tick is a small button-sized card between Reset and Plant All */
+        #patch-tick-card {
+            justify-content: center; gap: 0;
+            min-height: calc(var(--u) * 34);
+            padding: calc(var(--u) * 2) 2px;
+        }
+        #patch-tick-card .farming-icon, #patch-tick-card .cycle-text, #patch-tick-card .card-btn { display: none; }
+        #patch-tick-card .patch-name-text { font-size: calc(var(--u) * 8); }
+        #patch-tick-card .timer { font-size: calc(var(--u) * 9.5); }
 
         /* ---------- Cards ---------- */
         .osrs-card {
@@ -828,11 +842,22 @@
         /* ---------- Landscape / tablet layout (kept last so it overrides the base styles) ---------- */
         @media (orientation: landscape), (min-width: 600px) {
             .app-viewport-container { max-width: none; }
-            #reset-btn { grid-column: 4; grid-row: 1; }
-            .patch-card.slot-card { grid-column: 4; grid-row: 2; }   /* the 10th card fills the gap beside Reset / Plant All */
-            #plant-all-btn { grid-column: 4; grid-row: 3; }
+            /* 4 columns. Every patch-card row is two thin grid rows, so Reset and Plant All can share the third card row.
+               Column 4:  Next Tick | Pirates | Reset over Plant All */
+            .patch-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .patch-grid > .patch-card { grid-column: var(--c, auto); grid-row: calc(var(--r, 1) * 2 - 1) / span 2; }
+            .patch-grid > .patch-card.slot-card { grid-column: 4; grid-row: 3 / span 2; }   /* the 10th card (Pirates) */
+            #patch-tick-card { grid-column: 4; grid-row: 1 / span 2; min-height: 0; padding: calc(var(--u) * 4); gap: calc(var(--u) * 2.5); justify-content: flex-start; }
+            #patch-tick-card .farming-icon, #patch-tick-card .card-btn { display: block; }
+            #patch-tick-card .cycle-text { display: block; }
+            #patch-tick-card .patch-name-text { font-size: calc(var(--u) * 11); }
+            #patch-tick-card .timer { font-size: calc(var(--u) * 10.5); }
+            #reset-btn { grid-column: 4; grid-row: 5; }
+            #plant-all-btn { grid-column: 4; grid-row: 6; }
             .ctrl-btn { font-size: calc(var(--u) * 10); }
+            .patch-grid .ctrl-btn { font-size: calc(var(--u) * 10); min-height: 0; }
             .ctrl-btn .uim-icon { width: calc(var(--u) * 14); height: calc(var(--u) * 14); }
+            .patch-grid .ctrl-btn .uim-icon { display: block; }
         }
     
         /* ---------- Themes ---------- */
@@ -887,17 +912,16 @@
             --osrs-gold-text: #6aa0f2; --osrs-green-text: #3fb36a; --osrs-red-text: #e0675f; --osrs-yellow-text: #e3de4c;
             --reset: #d24a4a; --plant: #34b36a; --flash-a: #163060; --flash-b: #4a1a1a;
         }
-        /* HC World: charcoal and bone, from the helm icon */
+        /* HC World: matched to the Hardcore Worlds logo: dark slate stone, silver lettering, blood red */
         html[data-theme="hcworld"] {
-            /* HC World: deep violet, so it can't be mistaken for the grey / bone themes */
-            --osrs-bg-dark: #0b0810; --dots: #15101c; --frame: #7c5fb0;
-            --panel-a: #2a2038; --panel-b: #130e1b; --card-a: #18121f; --well: #0c0910;
-            --card-border: #443659; --badge-border: #8c6fc4; --line: #2e2440;
-            --btn-a: #38294f; --btn-b: #1d1428; --btn-border: #5e4a85; --btn-dark: #0d0914;
-            --btn-ha: #47346a; --btn-hb: #281c3a; --btn-text: #c7b6ea; --btn-htext: #eadfff;
-            --text: #a798c4; --dim: #74688c; --dim2: #7a6e92;
-            --osrs-gold-text: #c6a8ff; --osrs-green-text: #3fa64f; --osrs-red-text: #d95a4e; --osrs-yellow-text: #dcd24a;
-            --reset: #d04444; --plant: #38a85a; --flash-a: #2a2038; --flash-b: #4e1414;
+            --osrs-bg-dark: #09090c; --dots: #131319; --frame: #a82a2a;
+            --panel-a: #272832; --panel-b: #121217; --card-a: #17181f; --well: #0a0a0e;
+            --card-border: #3b3d4b; --badge-border: #b83434; --line: #2b2c37;
+            --btn-a: #353743; --btn-b: #1d1e26; --btn-border: #5b5e6e; --btn-dark: #0c0c10;
+            --btn-ha: #444656; --btn-hb: #292a35; --btn-text: #cbced8; --btn-htext: #f2f4f9;
+            --text: #9fa1ad; --dim: #6e707c; --dim2: #767885;
+            --osrs-gold-text: #d1342f; --osrs-green-text: #3fa64f; --osrs-red-text: #e2574d; --osrs-yellow-text: #dcd24a;
+            --reset: #d04444; --plant: #38a85a; --flash-a: #272832; --flash-b: #561212;
         }
         /* Ultimate Ironman: white / silver with black trim (a light theme) */
         html[data-theme="uim"] {
@@ -915,7 +939,7 @@
         html[data-theme="hcim"] .corner-flourish { filter: hue-rotate(-42deg) saturate(1.5); }
         html[data-theme="gim"] .corner-flourish { filter: hue-rotate(172deg) saturate(1.3); }
         html[data-theme="uim"] .corner-flourish { filter: grayscale(1) sepia(0.12) brightness(1.05); }
-        html[data-theme="hcworld"] .corner-flourish { filter: hue-rotate(228deg) saturate(1.15) brightness(1.05); }
+        html[data-theme="hcworld"] .corner-flourish { filter: hue-rotate(-42deg) saturate(1.4) brightness(0.95); }
 
         /* ---------- Dark Mode (AMOLED): pure black behind whichever theme is chosen ---------- */
         html.amoled {
@@ -1068,6 +1092,19 @@
                         <img class="uim-icon" src="img/spade.png" alt="Spade">
                     </div>
                 </button>
+
+                <!-- Next Tick: tap = skip to next tick, hold 5s = set all active timers to 10s -->
+                <div class="osrs-card tick-card" id="patch-tick-card">
+                    <div class="patch-name-text">Next Tick</div>
+                    <div class="timer-row">
+                        <img class="farming-icon" src="img/wiki/Watering_can_8_.png" alt="">
+                        <div class="timer" id="patch-tick-timer">--:--</div>
+                        <img class="farming-icon" src="img/wiki/Watering_can_8_.png" alt="">
+                    </div>
+                    <div class="cycle-text">Tap to skip</div>
+                    <button class="osrs-btn card-btn" id="patch-tick-time">--:--</button>
+                    <div class="hold-bar"></div>
+                </div>
 
                 <!-- Plant All Button -->
                 <button class="osrs-btn ctrl-btn ctrl-plant plant-all" id="plant-all-btn" onclick="plantAllPatches()">
@@ -1982,7 +2019,7 @@
             { id: 'uim',       name: 'Ultimate',   swatch: '#cfcdc2', icon: 'img/uim.png' },
             { id: 'hcim',      name: 'Hardcore',   swatch: '#d9443a', icon: 'img/hcim.png' },
             { id: 'gim',       name: 'Group',      swatch: '#3f78d8', icon: 'img/gim.png' },
-            { id: 'hcworld',   name: 'HC World',   swatch: '#9b72e0', icon: 'img/hcworld.png' }
+            { id: 'hcworld',   name: 'HC World',   swatch: '#b83434', icon: 'img/hcworld.png' }
         ];
         function currentTheme() {
             const id = localStorage.getItem('theme');
@@ -2127,6 +2164,8 @@
             patches.forEach((patch, idx) => {
                 const card = document.createElement('div');
                 card.className = 'osrs-card patch-card' + (patches.length >= 10 && idx === 9 ? ' slot-card' : '');
+                card.style.setProperty('--c', (idx % 3) + 1);    // landscape: 3 columns x 3 rows of patches
+                card.style.setProperty('--r', Math.floor(idx / 3) + 1);
                 card.onclick = () => togglePatch(patch.id);
                 card.innerHTML = `
                     <div class="patch-name-text">${patch.name}</div>
@@ -2146,6 +2185,7 @@
             const tickCard = document.getElementById('tick-card');
             buildPatchCards();
             setupTickCardGestures(tickCard);
+            setupTickCardGestures(document.getElementById('patch-tick-card'));
 
             setInterval(updateAll, 1000);
             updateAll();
@@ -2321,6 +2361,10 @@
             }
             const tickTimeEl = document.getElementById('global-tick-time');
             if (tickTimeEl) tickTimeEl.innerText = formatClock(nextTick.getTime());
+            const pTickTimerEl = document.getElementById('patch-tick-timer');
+            if (pTickTimerEl) pTickTimerEl.innerText = `${tickMins}m ${tickSecs < 10 ? '0' : ''}${tickSecs}s`;
+            const pTickTimeEl = document.getElementById('patch-tick-time');
+            if (pTickTimeEl) pTickTimeEl.innerText = formatClock(nextTick.getTime());
 
             if (timerModalOpen()) { tickExtra(); }
             updateDeathCard(now);
